@@ -21,6 +21,8 @@ export default function App() {
     status: 'all',
     priority: 'all',
     category: 'all',
+    due: 'all',
+    sort: 'default',
     search: ''
   });
   const [isLoading, setIsLoading] = useState(true);
@@ -149,6 +151,7 @@ export default function App() {
     (filters.status !== 'all' ? 1 : 0) +
     (filters.priority !== 'all' ? 1 : 0) +
     (filters.category !== 'all' ? 1 : 0) +
+    (filters.due !== 'all' ? 1 : 0) +
     (filters.search ? 1 : 0);
 
   return (

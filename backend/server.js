@@ -99,6 +99,9 @@ function writeTodos(todos) {
 // Doit rester synchronisé avec CATEGORIES / PRIORITIES du frontend (FilterBar.jsx)
 const CATEGORIES = ['work', 'personal', 'shopping', 'health', 'finance', 'other'];
 const PRIORITIES = ['low', 'medium', 'high'];
+const DUE_FILTERS = ['overdue', 'today', 'week', 'none'];
+const SORTS = ['priority', 'dueDate', 'title'];
+const PRIORITY_RANK = { high: 0, medium: 1, low: 2 };
 
 // Au moins un caractère non blanc (refuse "" et "   ")
 const titleSchema = { type: 'string', pattern: '\\S', maxLength: 200 };
@@ -118,7 +121,9 @@ const listTodosSchema = {
       status: { type: 'string', enum: ['all', 'active', 'completed'] },
       priority: { type: 'string', enum: ['all', ...PRIORITIES] },
       category: { type: 'string', enum: ['all', ...CATEGORIES] },
-      search: { type: 'string', maxLength: 200 }
+      search: { type: 'string', maxLength: 200 },
+      due: { type: 'string', enum: ['all', ...DUE_FILTERS] },
+      sort: { type: 'string', enum: ['default', ...SORTS] }
     }
   }
 };
@@ -200,7 +205,7 @@ fastify.setErrorHandler((error, request, reply) => {
 // GET /api/todos - List todos with filtering and search
 fastify.get('/api/todos', { schema: listTodosSchema }, async (request, reply) => {
   let todos = readTodos();
-  const { status, priority, category, search } = request.query;
+  const { status, priority, category, search, due, sort } = request.query;
 
   if (status === 'active') {
     todos = todos.filter(t => !t.completed);
@@ -224,12 +229,42 @@ fastify.get('/api/todos', { schema: listTodosSchema }, async (request, reply) =>
     );
   }
 
-  // Sort: pending first, then by priority / createdAt desc
+  if (due && due !== 'all') {
+    // Dates en UTC, comme /stats et le frontend ; les dates YYYY-MM-DD se comparent comme des chaînes
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    const weekEnd = new Date(now.getTime() + 6 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+    if (due === 'overdue') {
+      todos = todos.filter(t => !t.completed && t.dueDate && t.dueDate < today);
+    } else if (due === 'today') {
+      todos = todos.filter(t => t.dueDate === today);
+    } else if (due === 'week') {
+      todos = todos.filter(t => t.dueDate && t.dueDate >= today && t.dueDate <= weekEnd);
+    } else if (due === 'none') {
+      todos = todos.filter(t => !t.dueDate);
+    }
+  }
+
+  const byCreatedDesc = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
+  const comparators = {
+    priority: (a, b) => (PRIORITY_RANK[a.priority] ?? 3) - (PRIORITY_RANK[b.priority] ?? 3) || byCreatedDesc(a, b),
+    dueDate: (a, b) => {
+      if (a.dueDate === b.dueDate || (!a.dueDate && !b.dueDate)) return byCreatedDesc(a, b);
+      if (!a.dueDate) return 1;
+      if (!b.dueDate) return -1;
+      return a.dueDate < b.dueDate ? -1 : 1;
+    },
+    title: (a, b) => a.title.localeCompare(b.title, 'fr', { sensitivity: 'base' }) || byCreatedDesc(a, b)
+  };
+  const compare = comparators[sort] || byCreatedDesc;
+
+  // Tâches non terminées d'abord, puis selon le tri demandé (par défaut : plus récentes d'abord)
   todos.sort((a, b) => {
     if (a.completed !== b.completed) {
       return a.completed ? 1 : -1;
     }
-    return new Date(b.createdAt) - new Date(a.createdAt);
+    return compare(a, b);
   });
 
   return todos;

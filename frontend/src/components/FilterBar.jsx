@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, X, Filter, Trash2 } from 'lucide-react';
+import { Search, X, Filter, Trash2, ArrowUpDown } from 'lucide-react';
 
 export const CATEGORIES = [
   { id: 'all', label: 'Toutes les catégories', icon: '📂' },
@@ -17,6 +17,24 @@ export const PRIORITIES = [
   { id: 'medium', label: 'Moyenne', color: 'text-amber-400' },
   { id: 'low', label: 'Basse', color: 'text-blue-400' }
 ];
+
+export const DUE_FILTERS = [
+  { id: 'all', label: 'Toutes échéances' },
+  { id: 'overdue', label: 'En retard' },
+  { id: 'today', label: "Aujourd'hui" },
+  { id: 'week', label: '7 prochains jours' },
+  { id: 'none', label: 'Sans échéance' }
+];
+
+export const SORT_OPTIONS = [
+  { id: 'default', label: 'Plus récentes' },
+  { id: 'priority', label: 'Priorité' },
+  { id: 'dueDate', label: 'Échéance' },
+  { id: 'title', label: 'Titre (A→Z)' }
+];
+
+const selectClassName =
+  'bg-slate-900 border border-slate-800 text-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer';
 
 export default function FilterBar({
   filters,
@@ -93,7 +111,7 @@ export default function FilterBar({
               id="filter-category-select"
               value={filters.category}
               onChange={(e) => onFilterChange({ ...filters, category: e.target.value })}
-              className="bg-slate-900 border border-slate-800 text-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer"
+              className={selectClassName}
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat.id} value={cat.id} className="bg-slate-900 text-slate-100">
@@ -109,11 +127,46 @@ export default function FilterBar({
               id="filter-priority-select"
               value={filters.priority}
               onChange={(e) => onFilterChange({ ...filters, priority: e.target.value })}
-              className="bg-slate-900 border border-slate-800 text-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all cursor-pointer"
+              className={selectClassName}
             >
               {PRIORITIES.map((p) => (
                 <option key={p.id} value={p.id} className="bg-slate-900 text-slate-100">
                   {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Due Date Dropdown */}
+          <div className="flex items-center gap-1.5 text-xs text-slate-400">
+            <select
+              id="filter-due-select"
+              aria-label="Filtrer par échéance"
+              value={filters.due}
+              onChange={(e) => onFilterChange({ ...filters, due: e.target.value })}
+              className={selectClassName}
+            >
+              {DUE_FILTERS.map((d) => (
+                <option key={d.id} value={d.id} className="bg-slate-900 text-slate-100">
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Sort Dropdown */}
+          <div className="flex items-center gap-1.5 text-xs text-slate-400">
+            <ArrowUpDown className="w-3.5 h-3.5" />
+            <select
+              id="sort-select"
+              aria-label="Trier les tâches"
+              value={filters.sort}
+              onChange={(e) => onFilterChange({ ...filters, sort: e.target.value })}
+              className={selectClassName}
+            >
+              {SORT_OPTIONS.map((o) => (
+                <option key={o.id} value={o.id} className="bg-slate-900 text-slate-100">
+                  {o.label}
                 </option>
               ))}
             </select>
