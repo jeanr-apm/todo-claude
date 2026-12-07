@@ -63,7 +63,7 @@ Les listes `CATEGORIES` et `PRIORITIES` de `server.js` doivent rester alignées 
 
 | Méthode | Route | Description |
 |---|---|---|
-| `GET` | `/api/todos` | Liste les tâches. Filtres en query : `status` (`all`/`active`/`completed`), `priority`, `category`, `search` (titre + description, insensible à la casse). Tri : non terminées d'abord, puis les plus récentes. |
+| `GET` | `/api/todos` | Liste les tâches. Filtres en query : `status` (`all`/`active`/`completed`), `priority`, `category`, `search` (titre + description, insensible à la casse), `due` (`overdue`/`today`/`week`/`none`). Tri : non terminées d'abord, puis selon `sort` (`default` = plus récentes, `priority`, `dueDate`, `title`). |
 | `GET` | `/api/todos/stats` | Statistiques sur toutes les tâches : `total`, `completed`, `pending`, `overdue` (échéance dépassée), `highPriority` (non terminées), `completionRate` (%). |
 | `POST` | `/api/todos` | Crée une tâche (ajoutée en tête). `title` obligatoire. Valeurs par défaut : catégorie `personal`, priorité `medium`, `dueDate` `null`. Renvoie 201. |
 | `PUT` | `/api/todos/:id` | Met à jour les champs fournis. Gère `completedAt` selon le changement d'état et met à jour `updatedAt`. 404 si introuvable. |

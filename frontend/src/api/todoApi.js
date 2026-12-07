@@ -6,6 +6,8 @@ export const todoApi = {
     if (filters.status && filters.status !== 'all') params.append('status', filters.status);
     if (filters.priority && filters.priority !== 'all') params.append('priority', filters.priority);
     if (filters.category && filters.category !== 'all') params.append('category', filters.category);
+    if (filters.due && filters.due !== 'all') params.append('due', filters.due);
+    if (filters.sort && filters.sort !== 'default') params.append('sort', filters.sort);
     if (filters.search) params.append('search', filters.search);
 
     const query = params.toString() ? `?${params.toString()}` : '';

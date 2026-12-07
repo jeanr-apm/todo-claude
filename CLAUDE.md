@@ -27,12 +27,12 @@ There are no backend tests.
 
 ## Architecture
 
-**Backend (`backend/server.js`, single file):** Fastify routes under `/api/todos` (list with filters, `/stats`, create, partial `PUT`, `PATCH /:id/toggle`, delete, `DELETE /completed/clear`). On every request it reads and rewrites the whole `data/todos.json` synchronously; `ensureDataStore()` seeds sample todos if the file is missing. IDs are `Date.now()` strings. Input is validated with JSON Schemas on each route, and a custom `setErrorHandler` turns Ajv errors into French messages. Every error response has the shape `{ error: "..." }`. If `../frontend/dist` exists, the server also serves the built SPA with an `index.html` fallback, so a production build runs on one origin at port 5000.
+**Backend (`backend/server.js`, single file):** Fastify routes under `/api/todos` (list with filters and sort, `/stats`, create, partial `PUT`, `PATCH /:id/toggle`, delete, `DELETE /completed/clear`). On every request it reads and rewrites the whole `data/todos.json` synchronously; `ensureDataStore()` seeds sample todos if the file is missing. IDs are `Date.now()` strings. Input is validated with JSON Schemas on each route, and a custom `setErrorHandler` turns Ajv errors into French messages. Every error response has the shape `{ error: "..." }`. If `../frontend/dist` exists, the server also serves the built SPA with an `index.html` fallback, so a production build runs on one origin at port 5000.
 
 **Frontend:** `src/App.jsx` holds all state (todos, stats, filters, modal/confirm/toast state) and refetches todos and stats together via `fetchData` whenever filters change or a mutation succeeds. Components in `src/components/` are presentational and receive callbacks as props. All HTTP calls go through `src/api/todoApi.js`, which uses relative `/api/todos` URLs and throws `Error(err.error)` so the toast can show the backend message.
 
 **Cross-cutting invariants:**
-- `CATEGORIES` / `PRIORITIES` in `backend/server.js` must stay in sync with the lists in `frontend/src/components/FilterBar.jsx`.
+- `CATEGORIES` / `PRIORITIES` / `DUE_FILTERS` / `SORTS` in `backend/server.js` must stay in sync with the lists in `frontend/src/components/FilterBar.jsx` (`CATEGORIES`, `PRIORITIES`, `DUE_FILTERS`, `SORT_OPTIONS`).
 - Stats are not included in mutation responses, so the client has to call `/stats` again after each change.
 - Don't send `Content-Type: application/json` on bodyless requests (`GET`, `DELETE`, `PATCH .../toggle`): Fastify returns 400 on an empty JSON body.
 - IDs are always strings; compare with `===` against strings.

@@ -100,15 +100,23 @@ Liste les tâches, avec filtres optionnels en query string.
 | `priority` | `all` \| `low` \| `medium` \| `high` | Filtre par priorité exacte. |
 | `category` | `all` \| `work` \| `personal` \| `shopping` \| `health` \| `finance` \| `other` | Filtre par catégorie exacte. |
 | `search` | texte (200 caractères max) | Recherche insensible à la casse dans `title` et `description`. |
+| `due` | `all` \| `overdue` \| `today` \| `week` \| `none` | Filtre par échéance (date UTC du serveur). `overdue` = non terminées avec `dueDate` strictement antérieure à aujourd'hui (même règle que `stats.overdue`) ; `today` = `dueDate` égale à aujourd'hui ; `week` = `dueDate` entre aujourd'hui et aujourd'hui + 6 jours inclus ; `none` = sans `dueDate`. |
+| `sort` | `default` \| `priority` \| `dueDate` \| `title` | Ordre de la liste (voir **Tri**). |
 
 Une valeur hors liste renvoie `400`.
 
-**Tri** : tâches non terminées d'abord, puis par `createdAt` décroissant (plus récentes en premier).
+**Tri** : tâches non terminées d'abord dans tous les cas, puis selon `sort` :
+
+- `default` (ou absent) : `createdAt` décroissant (plus récentes en premier) ;
+- `priority` : `high`, puis `medium`, puis `low` ; à égalité, plus récentes en premier ;
+- `dueDate` : échéance la plus proche en premier, tâches sans échéance à la fin ;
+- `title` : ordre alphabétique (français, insensible à la casse et aux accents).
 
 **Exemple**
 
 ```http
 GET /api/todos?status=active&priority=high&search=courses
+GET /api/todos?due=week&sort=dueDate
 ```
 
 **Réponses**
