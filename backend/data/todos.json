@@ -1,0 +1,46 @@
+[
+  {
+    "id": "1",
+    "title": "Finaliser la configuration Tailwind CSS v3",
+    "description": "Vérifier que les directives Tailwind et les styles personnalisés fonctionnent parfaitement.",
+    "category": "work",
+    "priority": "high",
+    "completed": true,
+    "dueDate": "2026-10-22",
+    "createdAt": "2026-10-21T14:29:05.979Z",
+    "completedAt": "2026-10-22T14:29:05.979Z"
+  },
+  {
+    "id": "2",
+    "title": "Tester le script de build de production",
+    "description": "Exécuter 'npm run build' pour vérifier le bundle optimisé du frontend.",
+    "category": "work",
+    "priority": "medium",
+    "completed": false,
+    "dueDate": "2026-10-23",
+    "createdAt": "2026-10-22T14:29:05.979Z",
+    "completedAt": null
+  },
+  {
+    "id": "3",
+    "title": "Faire les courses pour la semaine",
+    "description": "Fruits frais, légumes, café et céréales bio.",
+    "category": "shopping",
+    "priority": "low",
+    "completed": false,
+    "dueDate": "2026-10-24",
+    "createdAt": "2026-10-22T14:29:05.979Z",
+    "completedAt": null
+  },
+  {
+    "id": "4",
+    "title": "Séance d'entraînement 45 min",
+    "description": "Cardio et renforcement musculaire.",
+    "category": "health",
+    "priority": "medium",
+    "completed": false,
+    "dueDate": "2026-10-22",
+    "createdAt": "2026-10-22T14:29:05.979Z",
+    "completedAt": null
+  }
+]

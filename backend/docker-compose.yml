@@ -1,0 +1,13 @@
+services:
+  backend:
+    build: .
+    container_name: express-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - NODE_ENV=production
+    volumes:
+      # Persistance des données du fichier todos.json
+      - ./data:/app/data
